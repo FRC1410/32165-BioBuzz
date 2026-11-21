@@ -36,7 +36,7 @@ public class Turret {
         spinMotor.setDirection(SPIN_MOTOR_DIRECTION);
         shootMotor.setDirection(SHOOT_MOTOR_DIRECTION);
 
-        spinMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        spinMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         shootMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         hoodServo = hardwareMap.get(Servo.class, HOOD_SERVO_ID);
@@ -53,7 +53,7 @@ public class Turret {
      * @param speed speed of turret in turret revolutions per second
      */
     public void spinTurret(double speed) {
-        spinMotor.setVelocity(speed * THROUGH_BORE_TICKS_PER_REVOLUTION);
+        spinMotor.setVelocity(-speed * TICKS_PER_TURRET_REVOLUTION);
     }
 
     /**
@@ -71,9 +71,9 @@ public class Turret {
      */
     public void shootTurret(TurretSpeeds speed) {
         switch (speed){
-            case FULL -> shootMotor.setVelocity(SHOOTER_FULL_SPEED);
-            case HALF -> shootMotor.setVelocity(SHOOTER_HALF_SPEED);
-            case STOP -> shootMotor.setVelocity(SHOOTER_STOP_SPEED);
+            case FULL -> shootMotor.setPower(SHOOTER_FULL_SPEED);
+            case HALF -> shootMotor.setPower(SHOOTER_HALF_SPEED);
+            case STOP -> shootMotor.setPower(SHOOTER_STOP_SPEED);
         }
     }
 
@@ -82,7 +82,7 @@ public class Turret {
      * @param _targetPos the target position, in turret revolutions
      */
     public void setTargetPos(double _targetPos) {
-        targetPos = _targetPos * TICKS_PER_TURRET_REVOLUTION;
+        targetPos = _targetPos;
     }
 
     /**
@@ -90,7 +90,7 @@ public class Turret {
      * @return target position in turret revolutions
      */
     public double getTargetPos() {
-        return targetPos / TICKS_PER_TURRET_REVOLUTION;
+        return targetPos;
     }
 
     /**
@@ -98,7 +98,7 @@ public class Turret {
      * @return position of spinning motor in turret revolutions
      */
     public double getSpinPos() {
-        return ((double) spinMotor.getCurrentPosition()) / TICKS_PER_TURRET_REVOLUTION;
+        return ((double) spinMotor.getCurrentPosition() / TICKS_PER_TURRET_REVOLUTION);
     }
 
     /**
@@ -106,13 +106,11 @@ public class Turret {
      */
     public void goToTargetPos() {
         controller.setIntegral(Math.min(controller.getIntegral(), TICKS_PER_TURRET_REVOLUTION * 3));
-        double calc = controller.calculate(targetPos, spinMotor.getCurrentPosition());
+        double calc = controller.calculate(targetPos, spinMotor.getCurrentPosition() / TICKS_PER_TURRET_REVOLUTION);
 
         telemetry.addData("Calculation: ", calc);
-        telemetry.addData("Current Pos: ", spinMotor.getCurrentPosition());
-        telemetry.addData("Desired Pos: ", targetPos);
 
-        this.spinMotor.setPower(calc);
+        this.spinMotor.setPower(Math.max(-0.5, Math.min(0.5, -calc)));
     }
 
     /**

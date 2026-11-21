@@ -31,7 +31,7 @@ public class Constants {
         DcMotorSimple.Direction SHOOT_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
         Servo.Direction         HOOD_SERVO_DIRECTION  = Servo.Direction.FORWARD;
 
-        double TICKS_PER_TURRET_REVOLUTION = THROUGH_BORE_TICKS_PER_REVOLUTION * 5;
+        double TICKS_PER_TURRET_REVOLUTION = THROUGH_BORE_TICKS_PER_REVOLUTION * 10;
 
         double TURRET_MAX_SPEED = TICKS_PER_REVOLUTION * 40;
 
@@ -41,6 +41,6 @@ public class Constants {
 
         double HOOD_HIGH = 1;
         double HOOD_HALF = 0.5;
-        double HOOD_LOW  = 0;
+        double HOOD_LOW  = 0.25;
     }
 }

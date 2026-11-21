@@ -34,13 +34,18 @@ public class Robot extends OpMode {
 
         telemetry.addData("Loop begin", 0);
 
-        this.turret.setTargetPos(
-            (Math.atan2(
-                controlScheme.SPIN_TURRET_Y.get(), controlScheme.SPIN_TURRET_X.get()
-            ) / (Math.pow(360, 2))) // Div by 360 to turn degrees into revolutions
+        this.turret.setTargetPos
+        (
+            (Math.abs(controlScheme.SPIN_TURRET_Y.get()))
         );
 
         this.turret.goToTargetPos();
+//        this.turret.spinTurret(0.1 * gamepad2.left_trigger);
+//        telemetry.addData("SPEED: ", 0.1 * gamepad2.left_trigger);
+
+        telemetry.addData("Current Pos: ", turret.getSpinPos());
+        telemetry.addData("Desired Pos: ", turret.getTargetPos());
+
 
         if (controlScheme.SHOOT_TURRET_FULL.get()) {
             this.turret.shootTurret(RobotStates.Turret.TurretSpeeds.FULL);
@@ -56,6 +61,8 @@ public class Robot extends OpMode {
             this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.HALF);
         } else if (controlScheme.TURRET_HOOD_LOW.get()) {
             this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.LOW);
+        } else {
+            telemetry.addData("sad: ", true);
         }
 
         telemetry.addData("Loop end", 0);
