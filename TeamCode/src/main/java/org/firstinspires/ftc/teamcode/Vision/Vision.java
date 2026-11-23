@@ -16,11 +16,12 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class Vision {
     private final VisionPortal vision_portal;
     private final AprilTagProcessor aprilTag;
-    private ArrayList<AprilTagSingleDetection> detections;
+    private ArrayList<AprilTagDetection> detections;
 
     /**
      * Vision subclass using the trigonometric math to find position based on april tag data
@@ -28,12 +29,12 @@ public class Vision {
      */
     public Vision(HardwareMap hardwareMap) {
         try {
-            detections = new ArrayList<AprilTagSingleDetection>();
+            detections = new ArrayList<AprilTagDetection>();
 
             VisionConstants.initConstants();
             // this defines all the wanted keys for us
             AprilTagLibrary.Builder tagLib = new AprilTagLibrary.Builder();
-            for (int tagID : new int[]{0}){
+            for (int tagID : idPivotMap.keySet()){
                 tagLib.addTag(tagID, "TagID"+tagID, TAG_WIDTH, DistanceUnit.INCH);
             }
             // This is the camera data, and where we get said data.
@@ -46,10 +47,13 @@ public class Vision {
                     .setDrawTagID(true)
                     .setOutputUnits(DistanceUnit.INCH, AngleUnit.RADIANS) // in radians to work better with java trig stuff
                     .build();
+//            this.aprilTag.setPoseSolver(AprilTagProcessor.PoseSolver.APRILTAG_BUILTIN);
+            this.aprilTag.setDecimation(2);
+
             // This is the connection to the physical camera, including the id
             VisionPortal.Builder vision_portal_builder = new VisionPortal.Builder();
             vision_portal_builder.setCamera(hardwareMap.get(WebcamName.class, CAM_ID));
-            vision_portal_builder.setCameraResolution(new Size(640, 480));
+            vision_portal_builder.setCameraResolution(new Size(320, 240));
             vision_portal_builder.addProcessor(aprilTag);
 
             vision_portal = vision_portal_builder.build();
@@ -109,16 +113,16 @@ public class Vision {
     /**
      * Returns the pose of the robot based on a tag input
      * (0, 0) is the bottom left of the field
-     * @param detection AprilTagSingleDetection to calculate position from
+     * @param detection AprilTagDetection to calculate position from
      * @return double[] (x, y)
      */
-    public double[] getPoseFromTag(AprilTagSingleDetection detection) {
+    public double[] getPoseFromTag(AprilTagDetection detection) {
         return findPoseFromMeasurement(
                 cameraPitch,
                 detection.ftcPose.pitch,
                 detection.ftcPose.y,
                 detection.ftcPose.yaw,
-                idPivotMap.get(detection.id).isOnBlueHive()
+                Objects.requireNonNull(idPivotMap.get(((AprilTagSingleDetection) detection).id)).isOnBlueHive()
         );
     }
 
@@ -129,12 +133,11 @@ public class Vision {
     public boolean update() {
         boolean hasNewDetections = !(aprilTag.getFreshDetections() == null);
 
+        detections.clear();
         for (AprilTagDetection detection : aprilTag.getDetections()) {
-            if (detection instanceof AprilTagSingleDetection) {
-                detections.clear();
-                detections.add((AprilTagSingleDetection) detection);
-                break;
-            }
+//            if (detection instanceof AprilTagSingleDetection) {
+                detections.add(detection);
+//            }
         }
         return hasNewDetections;
     }
@@ -152,8 +155,9 @@ public class Vision {
         }
     }
 
-    public AprilTagSingleDetection getDetection() {
-        if (update() && !detections.isEmpty()) {
+    public AprilTagDetection getDetection() {
+        update();
+        if (!detections.isEmpty()) {
             return detections.get(0);
         } else {
             return null;

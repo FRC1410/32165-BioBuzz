@@ -39,7 +39,7 @@ public class VisionConstants {
     public static void initConstants(){
         // this is where we put all the pivot point data for all the tags
         // TODO: revise all of these points
-        double pivotHeight = 43.95;
+        double pivotHeight = 50;
 
         double redHiveX = 60;
         double redHiveY = 72;
