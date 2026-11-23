@@ -16,6 +16,7 @@ import static org.firstinspires.ftc.teamcode.Util.Constants.*;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Util.RobotStates.Drivetrain.*;
+import org.firstinspires.ftc.teamcode.Subsystem.Turret;
 
 public class Drivetrain {
 
@@ -30,8 +31,10 @@ public class Drivetrain {
     private double maxVelocity = 4500;
     private DrivetrainSpeeds currentDrivetrainMode = DrivetrainSpeeds.FULL_SPEED;
     private double[] goVect = new double[2];
+    
+    private Turret turret;
 
-    public void init(HardwareMap hardwareMap) {
+    public void init(HardwareMap hardwareMap, Turret turret) {
         this.motorFL = hardwareMap.get(DcMotorEx.class, FRONT_LEFT_MOTOR_ID);
         this.motorBL = hardwareMap.get(DcMotorEx.class, BACK_LEFT_MOTOR_ID);
         this.motorFR = hardwareMap.get(DcMotorEx.class, FRONT_RIGHT_MOTOR_ID);
@@ -42,9 +45,9 @@ public class Drivetrain {
         this.motorBL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         this.motorBR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        this.motorFL.setDirection(REVERSE);
+        this.motorFL.setDirection(FORWARD);
         this.motorFR.setDirection(FORWARD);
-        this.motorBL.setDirection(REVERSE);
+        this.motorBL.setDirection(FORWARD);
         this.motorBR.setDirection(FORWARD);
 
         this.motorFL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -60,6 +63,8 @@ public class Drivetrain {
         this.controlHubVoltageSensor = hardwareMap.voltageSensor.iterator().next();
         this.imu = hardwareMap.get(IMU.class, CONTROL_HUB_IMU);
         this.imu.initialize(new IMU.Parameters(HUB_ORIENTATION));
+        
+        this.turret = turret;
     }
 
     public void mechanumDrive(
@@ -75,9 +80,9 @@ public class Drivetrain {
         forwardSpeed = Range.clip(goVect[1], -1, 1);
         turnSpeed = Range.clip(turnSpeed, -1, 1);
 
-        this.wheelSpeeds[0] = forwardSpeed - strafeSpeed - turnSpeed;
+        this.wheelSpeeds[0] = forwardSpeed + strafeSpeed - turnSpeed;
         this.wheelSpeeds[1] = -forwardSpeed - strafeSpeed - turnSpeed;
-        this.wheelSpeeds[2] = forwardSpeed + strafeSpeed - turnSpeed;
+        this.wheelSpeeds[2] = forwardSpeed - strafeSpeed - turnSpeed;
         this.wheelSpeeds[3] = -forwardSpeed + strafeSpeed - turnSpeed;
 
         double voltageCorrection = 12 / controlHubVoltageSensor.getVoltage();
@@ -115,6 +120,8 @@ public class Drivetrain {
             this.motorBL.setPower(this.wheelSpeeds[2] * 2);
             this.motorBR.setPower(this.wheelSpeeds[3] * 2);
         }
+        
+//        this.turret.setCorrection(-turnSpeed * 0.25);
     }
 
     // These parameters are in Inches per second

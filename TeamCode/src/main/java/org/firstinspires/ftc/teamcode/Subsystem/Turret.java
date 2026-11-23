@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Subsystem;
 
-import static org.firstinspires.ftc.teamcode.Util.Constants.THROUGH_BORE_TICKS_PER_REVOLUTION;
 import static org.firstinspires.ftc.teamcode.Util.Constants.Turret.*;
 import static org.firstinspires.ftc.teamcode.Util.IDs.Turret.*;
 import static org.firstinspires.ftc.teamcode.Util.Tuning.Turret.*;
@@ -13,17 +12,24 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Util.PIDController;
+import org.firstinspires.ftc.teamcode.Vision.Vision;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 public class Turret {
     private DcMotorEx spinMotor;
     private DcMotorEx shootMotor;
     private Servo hoodServo;
-    private final PIDController controller = new PIDController(TURRET_SPIN_P, TURRET_SPIN_I, TURRET_SPIN_D);
+    private final PIDController spinController = new PIDController(TURRET_SPIN_P, TURRET_SPIN_I, TURRET_SPIN_D);
+    private final PIDController aimController = new PIDController(TURRET_AIM_P, TURRET_AIM_I, TURRET_AIM_D);
     private double targetPos;
+
+    private double correction = 0;
+
+    private Vision vision;
 
     private Telemetry telemetry;
 
-    public void init(HardwareMap hardwareMap, Telemetry _telemetry) {
+    public void init(HardwareMap hardwareMap, Vision vision, Telemetry _telemetry) {
         spinMotor = hardwareMap.get(DcMotorEx.class, TURRET_SPIN_MOTOR_ID);
         shootMotor = hardwareMap.get(DcMotorEx.class, TURRET_SHOOT_MOTOR_ID);
 
@@ -42,6 +48,8 @@ public class Turret {
         hoodServo = hardwareMap.get(Servo.class, HOOD_SERVO_ID);
 
         hoodServo.setDirection(HOOD_SERVO_DIRECTION);
+
+        this.vision = vision;
 
         telemetry = _telemetry;
 
@@ -105,8 +113,8 @@ public class Turret {
      * Have the spin motor go to the set target position
      */
     public void goToTargetPos() {
-        controller.setIntegral(Math.min(controller.getIntegral(), TICKS_PER_TURRET_REVOLUTION * 3));
-        double calc = controller.calculate(targetPos, spinMotor.getCurrentPosition() / TICKS_PER_TURRET_REVOLUTION);
+        spinController.setIntegral(Math.min(spinController.getIntegral(), TICKS_PER_TURRET_REVOLUTION * 3));
+        double calc = spinController.calculate(targetPos, spinMotor.getCurrentPosition() / TICKS_PER_TURRET_REVOLUTION);
 
         telemetry.addData("Calculation: ", calc);
 
@@ -123,5 +131,34 @@ public class Turret {
             case HALF -> hoodServo.setPosition(HOOD_HALF);
             case LOW  -> hoodServo.setPosition(HOOD_LOW );
         }
+    }
+
+    /**
+     * Sets the correction from drivetrain
+     * @param correction the amount to correct by
+     */
+    public void setCorrection(double correction) {
+        this.correction = correction;
+    }
+
+    /**
+     * Runs a vision loop to target april tags
+     */
+    public void visionLoop(){
+        AprilTagDetection detection = vision.getDetection();
+        if (detection == null) {
+            telemetry.addData("Error", "Correcting by " + this.correction);
+            setTargetPos((getSpinPos() + correction) % 1);
+            return;
+        } else if (detection.ftcPose == null) {
+            telemetry.addData("Error", "Error");
+            return;
+        }
+        double error = detection.ftcPose.bearing;
+        telemetry.addData("Error", error);
+
+        double calc = aimController.calculate(0, error);
+
+        setTargetPos((getSpinPos() + calc) % 1);
     }
 }
