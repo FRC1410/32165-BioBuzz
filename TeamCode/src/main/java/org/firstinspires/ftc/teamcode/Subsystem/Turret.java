@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.Util.IDs.Turret.*;
 import static org.firstinspires.ftc.teamcode.Util.Tuning.Turret.*;
 import static org.firstinspires.ftc.teamcode.Util.RobotStates.Turret.*;
 
+import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -21,11 +22,15 @@ public class Turret {
     private Servo hoodServo;
     private final PIDController spinController = new PIDController(TURRET_SPIN_P, TURRET_SPIN_I, TURRET_SPIN_D);
     private final PIDController aimController = new PIDController(TURRET_AIM_P, TURRET_AIM_I, TURRET_AIM_D);
+    private final PIDController shootController = new PIDController(TURRET_SHOOT_P, TURRET_SHOOT_I, TURRET_SHOOT_D);
     private double targetPos;
+    private double shootSpeed;
 
     private double correction = 0;
 
     private Vision vision;
+
+    private Servo led;
 
     private Telemetry telemetry;
 
@@ -51,9 +56,13 @@ public class Turret {
 
         this.vision = vision;
 
+        this.led = hardwareMap.get(Servo.class, LED_ID);
+
         telemetry = _telemetry;
 
         targetPos = 0;
+
+        shootSpeed = 0;
     }
 
     /**
@@ -78,11 +87,45 @@ public class Turret {
      * @param speed speed (FULL, HALF, or STOP)
      */
     public void shootTurret(TurretSpeeds speed) {
-        switch (speed){
-            case FULL -> shootMotor.setPower(SHOOTER_FULL_SPEED);
-            case HALF -> shootMotor.setPower(SHOOTER_HALF_SPEED);
-            case STOP -> shootMotor.setPower(SHOOTER_STOP_SPEED);
+        double targetSpeed;
+
+        switch (speed) {
+            case FULL -> {
+                targetSpeed = SHOOTER_FULL_SPEED;
+                led.setPosition(0.5);
+            }
+            case HALF -> {
+                targetSpeed = SHOOTER_HALF_SPEED;
+                led.setPosition(0.388);
+            }
+            case STOP -> {
+                targetSpeed = SHOOTER_STOP_SPEED;
+                led.setPosition(0.278);
+            }
+            default -> {
+                targetSpeed = 0;
+                led.setPosition(Math.random() * 0.445 + 0.277);
+            }
         }
+
+//        shootMotor.setVelocity(targetSpeed);
+        if (shootMotor.getPower() == 0) {
+            shootMotor.setPower(targetSpeed / 2363.63636);
+            shootSpeed = targetSpeed / 2363.63636;
+        }
+//        if (Math.abs(shootMotor.getVelocity() - targetSpeed) < 200) {
+            double calc = shootController.calculate(targetSpeed, shootMotor.getVelocity());
+            shootMotor.setPower(Math.max(shootSpeed + calc, targetSpeed / 2363.63636));
+            shootSpeed = shootSpeed + calc;
+            telemetry.addData("Target speed", targetSpeed);
+            telemetry.addData("Calc from shoot", calc);
+//        } else {
+//            telemetry.addData("Target speed", targetSpeed);
+//            telemetry.addData("Calc from shoot", "None");
+//
+//        }
+        telemetry.addData("Power", shootMotor.getPower());
+//
     }
 
     /**
@@ -113,12 +156,19 @@ public class Turret {
      * Have the spin motor go to the set target position
      */
     public void goToTargetPos() {
-        spinController.setIntegral(Math.min(spinController.getIntegral(), TICKS_PER_TURRET_REVOLUTION * 3));
-        double calc = spinController.calculate(targetPos, spinMotor.getCurrentPosition() / TICKS_PER_TURRET_REVOLUTION);
+        spinController.setIntegral(
+            Math.min(spinController.getIntegral(), TICKS_PER_TURRET_REVOLUTION * 3)
+        );
+        double calc = spinController.calculate(
+            targetPos,
+            spinMotor.getCurrentPosition() / TICKS_PER_TURRET_REVOLUTION
+        );
 
         telemetry.addData("Calculation: ", calc);
 
         this.spinMotor.setPower(Math.max(-0.5, Math.min(0.5, -calc)));
+
+        telemetry.addData("Speed", shootMotor.getVelocity());
     }
 
     /**
@@ -129,8 +179,16 @@ public class Turret {
         switch (state) {
             case HIGH -> hoodServo.setPosition(HOOD_HIGH);
             case HALF -> hoodServo.setPosition(HOOD_HALF);
-            case LOW  -> hoodServo.setPosition(HOOD_LOW );
+            default   -> hoodServo.setPosition(HOOD_LOW );
         }
+    }
+
+    /**
+     * Sets the position for the servo to go to
+     * @param angle angle to go to
+     */
+    public void setHoodServoPos(double angle) {
+        hoodServo.setPosition(angle);
     }
 
     /**

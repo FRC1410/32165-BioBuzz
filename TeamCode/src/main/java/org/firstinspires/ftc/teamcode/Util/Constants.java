@@ -28,19 +28,19 @@ public class Constants {
     public interface Turret
     {
         DcMotorSimple.Direction SPIN_MOTOR_DIRECTION  = DcMotorSimple.Direction.FORWARD;
-        DcMotorSimple.Direction SHOOT_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
+        DcMotorSimple.Direction SHOOT_MOTOR_DIRECTION = DcMotorSimple.Direction.REVERSE;
         Servo.Direction         HOOD_SERVO_DIRECTION  = Servo.Direction.FORWARD;
 
         double TICKS_PER_TURRET_REVOLUTION = THROUGH_BORE_TICKS_PER_REVOLUTION * 10;
 
         double TURRET_MAX_SPEED = TICKS_PER_REVOLUTION * 40;
 
-        double SHOOTER_FULL_SPEED = 1;
-        double SHOOTER_HALF_SPEED = 0.5;
+        double SHOOTER_FULL_SPEED = 2363.63636;
+        double SHOOTER_HALF_SPEED = 1340;
         double SHOOTER_STOP_SPEED = 0;
 
         double HOOD_HIGH = 1;
-        double HOOD_HALF = 0.5;
-        double HOOD_LOW  = 0.25;
+        double HOOD_HALF = 0.9;
+        double HOOD_LOW  = 0.75;
     }
 }

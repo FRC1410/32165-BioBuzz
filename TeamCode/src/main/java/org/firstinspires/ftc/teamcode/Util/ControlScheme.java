@@ -17,10 +17,14 @@ public class ControlScheme {
 
     public static Supplier<Double> INTAKE;
     public static Supplier<Double> OUTTAKE;
+    public static Supplier<Double> TRANSFER;
+    public static Supplier<Double> TRANSFER_REVERSE;
 
     public static Supplier<Boolean> TURRET_HOOD_LOW;
     public static Supplier<Boolean> TURRET_HOOD_HALF;
     public static Supplier<Boolean> TURRET_HOOD_HIGH;
+
+    public static Supplier<Boolean> VISION_TOGGLE;
 
 
     public static void initDriver(Gamepad gamepad1) {
@@ -34,14 +38,18 @@ public class ControlScheme {
     }
 
     public static void initOperator(Gamepad gamepad2) {
-        SHOOT_TURRET_FULL  = () -> (boolean) gamepad2.dpad_up;
-        SHOOT_TURRET_HALF  = () -> (boolean) gamepad2.dpad_right;
-        SHOOT_TURRET_STOP  = () -> (boolean) gamepad2.dpad_down;
+        SHOOT_TURRET_FULL  = () -> gamepad2.dpad_up;
+        SHOOT_TURRET_HALF  = () -> gamepad2.dpad_right;
+        SHOOT_TURRET_STOP  = () -> gamepad2.dpad_down;
         SPIN_TURRET_X = () -> (double) gamepad2.right_stick_x;
         SPIN_TURRET_Y = () -> (double) gamepad2.right_stick_y;
-        TURRET_HOOD_LOW = () -> (boolean) gamepad2.b;
-        TURRET_HOOD_HALF = () -> (boolean) gamepad2.a;
-        TURRET_HOOD_HIGH = () -> (boolean) gamepad2.x;
+        TRANSFER = () -> (double) gamepad2.right_trigger;
+        TRANSFER_REVERSE = () -> (double) gamepad2.left_trigger;
+        TURRET_HOOD_LOW = () -> gamepad2.b;
+        TURRET_HOOD_HALF = () -> gamepad2.a;
+        TURRET_HOOD_HIGH = () -> gamepad2.x;
+
+        VISION_TOGGLE = () -> gamepad2.left_bumper;
     }
 
 }

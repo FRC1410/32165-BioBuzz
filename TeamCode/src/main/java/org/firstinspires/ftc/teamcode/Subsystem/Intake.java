@@ -27,8 +27,10 @@ public class Intake{
         this.intake2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
-    public void runIntake(double motorSpeeds){
+    public void runIntake(double motorSpeeds) {
         this.intake1.setPower(motorSpeeds * .4);
-        this.intake2.setPower(motorSpeeds * .4);
+    }
+    public void runTransfer(double transferSpeed) {
+        this.intake2.setPower(transferSpeed * .8);
     }
 }

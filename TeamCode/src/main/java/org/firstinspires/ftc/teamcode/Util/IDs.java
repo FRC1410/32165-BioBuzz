@@ -13,6 +13,7 @@ public class IDs {
         String TURRET_SPIN_MOTOR_ID = "Turret Spin";
         String TURRET_SHOOT_MOTOR_ID = "Turret Shoot";
         String HOOD_SERVO_ID = "Hood Servo";
+        String LED_ID = "LED";
     }
 
     public static final String CONTROL_HUB_IMU = "IMU";

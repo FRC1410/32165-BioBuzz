@@ -48,12 +48,13 @@ public class Vision {
                     .setOutputUnits(DistanceUnit.INCH, AngleUnit.RADIANS) // in radians to work better with java trig stuff
                     .build();
 //            this.aprilTag.setPoseSolver(AprilTagProcessor.PoseSolver.APRILTAG_BUILTIN);
-            this.aprilTag.setDecimation(2);
+            this.aprilTag.setDecimation(3);
 
             // This is the connection to the physical camera, including the id
             VisionPortal.Builder vision_portal_builder = new VisionPortal.Builder();
             vision_portal_builder.setCamera(hardwareMap.get(WebcamName.class, CAM_ID));
             vision_portal_builder.setCameraResolution(new Size(320, 240));
+            vision_portal_builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
             vision_portal_builder.addProcessor(aprilTag);
 
             vision_portal = vision_portal_builder.build();
