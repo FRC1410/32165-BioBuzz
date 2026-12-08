@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Subsystem;
 
 import static org.firstinspires.ftc.teamcode.Util.Constants.Turret.*;
 import static org.firstinspires.ftc.teamcode.Util.IDs.Turret.*;
+import static org.firstinspires.ftc.teamcode.Util.Tuning.*;
 import static org.firstinspires.ftc.teamcode.Util.Tuning.Turret.*;
 import static org.firstinspires.ftc.teamcode.Util.RobotStates.Turret.*;
 
@@ -9,6 +10,7 @@ import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -50,6 +52,8 @@ public class Turret {
         spinMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         shootMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
+        shootMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(TURRET_SHOOT_P, TURRET_SHOOT_I, TURRET_SHOOT_D, TURRET_SHOOT_F));
+
         hoodServo = hardwareMap.get(Servo.class, HOOD_SERVO_ID);
 
         hoodServo.setDirection(HOOD_SERVO_DIRECTION);
@@ -80,6 +84,7 @@ public class Turret {
     public void shootTurret(double speed) {
         shootMotor.setPower(speed);
         telemetry.addData("Target Shooter Speed: ", speed);
+        led.setPosition(1.0);
     }
 
     /**
@@ -100,7 +105,7 @@ public class Turret {
             }
             case STOP -> {
                 targetSpeed = SHOOTER_STOP_SPEED;
-                led.setPosition(0.278);
+                led.setPosition(0.288);
             }
             default -> {
                 targetSpeed = 0;
@@ -108,23 +113,24 @@ public class Turret {
             }
         }
 
-//        shootMotor.setVelocity(targetSpeed);
-        if (shootMotor.getPower() == 0) {
-            shootMotor.setPower(targetSpeed / 2363.63636);
-            shootSpeed = targetSpeed / 2363.63636;
-        }
+        shootMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(TURRET_SHOOT_P, TURRET_SHOOT_I, TURRET_SHOOT_D, TURRET_SHOOT_F));
+
+        shootMotor.setVelocity(targetSpeed);
+//        if (shootMotor.getPower() == 0) {
+//            shootMotor.setPower(targetSpeed / 2363.63636);
+//            shootSpeed = targetSpeed / 2363.63636;
 //        if (Math.abs(shootMotor.getVelocity() - targetSpeed) < 200) {
-            double calc = shootController.calculate(targetSpeed, shootMotor.getVelocity());
-            shootMotor.setPower(Math.max(shootSpeed + calc, targetSpeed / 2363.63636));
-            shootSpeed = shootSpeed + calc;
-            telemetry.addData("Target speed", targetSpeed);
-            telemetry.addData("Calc from shoot", calc);
-//        } else {
+//            double calc = shootController.calculate(targetSpeed, shootMotor.getVelocity());
+//            shootMotor.setPower(Math.max(shootSpeed + calc, targetSpeed / 2363.63636));
+//            shootSpeed = shootSpeed + calc;
 //            telemetry.addData("Target speed", targetSpeed);
+//            telemetry.addData("Calc from shoot", calc);
+//        } else {
+            telemetry.addData("Target speed", targetSpeed);
 //            telemetry.addData("Calc from shoot", "None");
 //
 //        }
-        telemetry.addData("Power", shootMotor.getPower());
+        telemetry.addData("Speed", shootMotor.getVelocity());
 //
     }
 

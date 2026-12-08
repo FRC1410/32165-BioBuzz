@@ -43,7 +43,7 @@ public class Robot extends OpMode {
     @Override
     public void loop() {
         this.drivetrain.mechanumDrive(
-            ControlScheme.DRIVE_STRAFE.get(),
+            -ControlScheme.DRIVE_STRAFE.get(),
             ControlScheme.DRIVE_FB.get(),
             ControlScheme.DRIVE_ROTATE.get(),
             ControlScheme.DRIVE_SLOW_MODE.get()
@@ -58,17 +58,17 @@ public class Robot extends OpMode {
 
 //        telemetry.addData("Loop begin", 0);
 
-//        if (turretToggle.activate()) {
-//            this.turret.visionLoop();
-//        } else if (Math.abs(ControlScheme.SPIN_TURRET_Y.get()) + Math.abs(ControlScheme.SPIN_TURRET_X.get()) > 0.1){
-//            this.turret.setTargetPos(
+        if (turretToggle.activate()) {
+            this.turret.visionLoop();
+        } else if (Math.abs(ControlScheme.SPIN_TURRET_Y.get()) + Math.abs(ControlScheme.SPIN_TURRET_X.get()) > 0.1){
+            this.turret.setTargetPos(
 //                Math.max(Math.min(
-//                    (Math.atan2(
-//                        -ControlScheme.SPIN_TURRET_Y.get(), -ControlScheme.SPIN_TURRET_X.get()
-//                    ) / (Math.PI * 2)),
-//                1), -1)
-//            ); // Div by 2pi to turn radians into revolutions
-//        }
+                    (Math.atan2(
+                        ControlScheme.SPIN_TURRET_Y.get(), ControlScheme.SPIN_TURRET_X.get()
+                    ) / (Math.PI * 2))
+//                ,1), -1)
+            ); // Div by 2pi to turn radians into revolutions
+        }
 
         this.turret.goToTargetPos();
 
@@ -86,17 +86,17 @@ public class Robot extends OpMode {
             this.turret.shootTurret(0);
         }
 
-//        if (ControlScheme.TURRET_HOOD_HIGH.get()) {
-//            this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.HIGH);
-//        } else if (ControlScheme.TURRET_HOOD_HALF.get()) {
-//            this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.HALF);
-//        } else if (ControlScheme.TURRET_HOOD_LOW.get()) {
-//            this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.LOW);
-//        } else {
-//            telemetry.addData("sad", true);
-//        }
+        if (ControlScheme.TURRET_HOOD_HIGH.get()) {
+            this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.HIGH);
+        } else if (ControlScheme.TURRET_HOOD_HALF.get()) {
+            this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.HALF);
+        } else if (ControlScheme.TURRET_HOOD_LOW.get()) {
+            this.turret.setHoodServoPos(RobotStates.Turret.HoodStates.LOW);
+        } else {
+            telemetry.addData("sad", true);
+        }
 //        this.turret.setHoodServoPos(gamepad2.left_trigger);
-//        telemetry.addData("Servo pos", gamepad2.left_trigger);
+//        telemetry.addData("Servo pos", gamepa2.left_trigger);
 
 //        telemetry.addData("Loop end", 0);
 

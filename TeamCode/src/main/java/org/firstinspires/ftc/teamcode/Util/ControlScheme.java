@@ -49,7 +49,7 @@ public class ControlScheme {
         TURRET_HOOD_HALF = () -> gamepad2.a;
         TURRET_HOOD_HIGH = () -> gamepad2.x;
 
-        VISION_TOGGLE = () -> gamepad2.left_bumper;
+        VISION_TOGGLE = gamepad2::rightBumperWasPressed;
     }
 
 }

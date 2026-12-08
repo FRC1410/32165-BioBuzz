@@ -35,8 +35,8 @@ public class Constants {
 
         double TURRET_MAX_SPEED = TICKS_PER_REVOLUTION * 40;
 
-        double SHOOTER_FULL_SPEED = 2363.63636;
-        double SHOOTER_HALF_SPEED = 1340;
+        double SHOOTER_FULL_SPEED = 2100;
+        double SHOOTER_HALF_SPEED = 1260;
         double SHOOTER_STOP_SPEED = 0;
 
         double HOOD_HIGH = 1;
