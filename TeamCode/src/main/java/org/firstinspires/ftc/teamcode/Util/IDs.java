@@ -6,7 +6,6 @@ public class IDs {
         String FRONT_RIGHT_MOTOR_ID = "1";
         String BACK_LEFT_MOTOR_ID = "3";
         String BACK_RIGHT_MOTOR_ID = "0";
-
     }
 
     public interface Turret {
@@ -16,14 +15,16 @@ public class IDs {
         String LED_ID = "LED";
     }
 
-    public static final String CONTROL_HUB_IMU = "IMU";
-    public static final String INTAKE1_MOTOR_ID= "Intake1";
-    public static final String INTAKE2_MOTOR_ID="Intake2";
+    public interface Intake {
+        String INTAKE1_MOTOR_ID = "Intake1";
+        String INTAKE2_MOTOR_ID = "Intake2";
+    }
 
     public interface Vision {
         public static final String CAM_ID = "Webcam 1";
     }
 
+    public static final String CONTROL_HUB_IMU = "IMU";
     public static final String CONTROL_HUB = "Control hub";
 
 }

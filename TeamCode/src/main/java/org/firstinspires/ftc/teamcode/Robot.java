@@ -22,6 +22,7 @@ public class Robot extends OpMode {
 
     private final Turret turret = new Turret();
     private Toggle turretToggle;
+    private Toggle shootToggle;
 
     public Vision vision;
 
@@ -38,12 +39,13 @@ public class Robot extends OpMode {
 
         this.turret.init(hardwareMap, vision, telemetry);
         this.turretToggle = new Toggle(ControlScheme.VISION_TOGGLE);
+        this.shootToggle = new Toggle(ControlScheme.SHOOT_TURRET_HALF);
     }
 
     @Override
     public void loop() {
         this.drivetrain.mechanumDrive(
-            -ControlScheme.DRIVE_STRAFE.get(),
+            ControlScheme.DRIVE_STRAFE.get(),
             ControlScheme.DRIVE_FB.get(),
             ControlScheme.DRIVE_ROTATE.get(),
             ControlScheme.DRIVE_SLOW_MODE.get()
@@ -78,7 +80,7 @@ public class Robot extends OpMode {
 
         if (ControlScheme.SHOOT_TURRET_FULL.get()) {
             this.turret.shootTurret(RobotStates.Turret.TurretSpeeds.FULL);
-        } else if (ControlScheme.SHOOT_TURRET_HALF.get()) {
+        } else if (shootToggle.activate()) {
             this.turret.shootTurret(RobotStates.Turret.TurretSpeeds.HALF);
         } else if (ControlScheme.SHOOT_TURRET_STOP.get()) {
             this.turret.shootTurret(RobotStates.Turret.TurretSpeeds.STOP);

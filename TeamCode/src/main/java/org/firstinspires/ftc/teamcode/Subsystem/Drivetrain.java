@@ -80,10 +80,10 @@ public class Drivetrain {
         forwardSpeed = Range.clip(goVect[1], -1, 1);
         turnSpeed = Range.clip(turnSpeed, -1, 1);
 
-        this.wheelSpeeds[0] = forwardSpeed + strafeSpeed - turnSpeed;
-        this.wheelSpeeds[1] = -forwardSpeed - strafeSpeed - turnSpeed;
-        this.wheelSpeeds[2] = forwardSpeed - strafeSpeed - turnSpeed;
-        this.wheelSpeeds[3] = -forwardSpeed + strafeSpeed - turnSpeed;
+        this.wheelSpeeds[0] = forwardSpeed - strafeSpeed - turnSpeed;
+        this.wheelSpeeds[1] = -forwardSpeed + strafeSpeed - turnSpeed;
+        this.wheelSpeeds[2] = forwardSpeed + strafeSpeed - turnSpeed;
+        this.wheelSpeeds[3] = -forwardSpeed - strafeSpeed - turnSpeed;
 
         double voltageCorrection = 12 / controlHubVoltageSensor.getVoltage();
 

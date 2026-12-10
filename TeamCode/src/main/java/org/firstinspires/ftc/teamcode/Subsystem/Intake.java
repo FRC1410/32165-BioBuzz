@@ -3,8 +3,7 @@ package org.firstinspires.ftc.teamcode.Subsystem;
 import static com.qualcomm.robotcore.hardware.DcMotorSimple.Direction.FORWARD;
 import static com.qualcomm.robotcore.hardware.DcMotorSimple.Direction.REVERSE;
 import static org.firstinspires.ftc.teamcode.Util.Constants.TICKS_PER_REVOLUTION;
-import static org.firstinspires.ftc.teamcode.Util.IDs.INTAKE1_MOTOR_ID;
-import static org.firstinspires.ftc.teamcode.Util.IDs.INTAKE2_MOTOR_ID;
+import static org.firstinspires.ftc.teamcode.Util.IDs.Intake.*;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;

@@ -39,7 +39,7 @@ public class ControlScheme {
 
     public static void initOperator(Gamepad gamepad2) {
         SHOOT_TURRET_FULL  = () -> gamepad2.dpad_up;
-        SHOOT_TURRET_HALF  = () -> gamepad2.dpad_right;
+        SHOOT_TURRET_HALF  = gamepad2::dpadRightWasPressed                                                                                                                                                                                                                                   ;
         SHOOT_TURRET_STOP  = () -> gamepad2.dpad_down;
         SPIN_TURRET_X = () -> (double) gamepad2.right_stick_x;
         SPIN_TURRET_Y = () -> (double) gamepad2.right_stick_y;
