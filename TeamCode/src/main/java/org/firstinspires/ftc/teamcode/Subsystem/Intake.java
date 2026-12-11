@@ -10,26 +10,27 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Intake{
-    private DcMotorEx intake1;
-    private DcMotorEx intake2;
+    private DcMotorEx intakeMotor;
+    private DcMotorEx feedMotor;
+
     public void init(HardwareMap hardwareMap){
-        this.intake1 = hardwareMap.get(DcMotorEx.class, INTAKE1_MOTOR_ID);
-        this.intake2 = hardwareMap.get(DcMotorEx.class, INTAKE2_MOTOR_ID);
+        this.intakeMotor = hardwareMap.get(DcMotorEx.class, INTAKE1_MOTOR_ID);
+        this.feedMotor = hardwareMap.get(DcMotorEx.class, INTAKE2_MOTOR_ID);
 
-        this.intake1.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        this.intake2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        this.intakeMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        this.feedMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        this.intake1.setDirection(FORWARD);
-        this.intake2.setDirection(REVERSE);
+        this.intakeMotor.setDirection(FORWARD);
+        this.feedMotor.setDirection(REVERSE);
 
-        this.intake1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        this.intake2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        this.intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        this.feedMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
     public void runIntake(double motorSpeeds) {
-        this.intake1.setPower(motorSpeeds * .4);
+        this.intakeMotor.setPower(motorSpeeds * .4);
     }
     public void runTransfer(double transferSpeed) {
-        this.intake2.setPower(transferSpeed * .8);
+        this.feedMotor.setPower(transferSpeed * .8);
     }
 }
