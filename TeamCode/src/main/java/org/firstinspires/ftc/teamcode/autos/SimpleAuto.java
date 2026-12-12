@@ -47,12 +47,14 @@ public class SimpleAuto extends DynOpMode {
         turret.shootTurret(RobotStates.Turret.TurretSpeeds.HALF);
     }
     public void feedShooter(){
+        intake.runIntake(1);
         intake.runTransfer(1);
     }
     public void stopShooter(){
         turret.shootTurret(RobotStates.Turret.TurretSpeeds.STOP);
     }
     public void stopFeed(){
+        intake.runIntake(0);
         intake.runTransfer(0);
     }
 

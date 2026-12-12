@@ -3,13 +3,13 @@ def_path Main start
     Update
 
     jFunc spoolShooter
-    sleep 2000
+    sleep 4000
 
     Clear
     AddData "Shooting"
     Update
     jFunc feedShooter
-    sleep 1000
+    sleep 8000
 
     Clear
     AddData "Stopping"

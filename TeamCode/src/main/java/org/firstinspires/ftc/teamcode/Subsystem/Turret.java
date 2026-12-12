@@ -97,25 +97,33 @@ public class Turret {
         switch (speed) {
             case FULL -> {
                 targetSpeed = SHOOTER_FULL_SPEED;
-                led.setPosition(0.5);
+//                led.setPosition(0.5);
             }
             case HALF -> {
                 targetSpeed = SHOOTER_HALF_SPEED;
-                led.setPosition(0.388);
+//                led.setPosition(0.388);
             }
             case STOP -> {
                 targetSpeed = SHOOTER_STOP_SPEED;
-                led.setPosition(0.288);
+//                led.setPosition(0.288);
             }
             default -> {
                 targetSpeed = 0;
-                led.setPosition(Math.random() * 0.445 + 0.277);
+//                led.setPosition(Math.random() * 0.445 + 0.277);
             }
         }
 
         shootMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(TURRET_SHOOT_P, TURRET_SHOOT_I, TURRET_SHOOT_D, TURRET_SHOOT_F));
 
         shootMotor.setVelocity(targetSpeed);
+
+        if (targetSpeed > 15 + shootMotor.getVelocity()) {
+            this.led.setPosition(0.388);
+        } else if (targetSpeed + 15 < shootMotor.getVelocity()) {
+            this.led.setPosition(0.288);
+        } else {
+            this.led.setPosition(0.5);
+        }
 //        if (shootMotor.getPower() == 0) {
 //            shootMotor.setPower(targetSpeed / 2363.63636);
 //            shootSpeed = targetSpeed / 2363.63636;

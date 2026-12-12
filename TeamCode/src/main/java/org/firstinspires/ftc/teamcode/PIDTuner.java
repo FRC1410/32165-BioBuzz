@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import static org.firstinspires.ftc.teamcode.Util.Tuning.*;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -13,13 +14,16 @@ import org.firstinspires.ftc.teamcode.Vision.Vision;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
-@TeleOp
+//@TeleOp
+@Disabled
 public class PIDTuner extends OpMode {
 
     private final Turret turret = new Turret();
     private Toggle turretToggle;
 
     public Vision vision;
+    private Toggle shootToggle;
+
 
     double[] increments = {0.0001, 0.001, 0.01, 0.1, 1, 10};
     int incrementsIndex = 3;
@@ -35,6 +39,7 @@ public class PIDTuner extends OpMode {
         this.turret.init(hardwareMap, vision, telemetry);
         this.turretToggle = new Toggle(ControlScheme.VISION_TOGGLE);
 
+        this.shootToggle = new Toggle(ControlScheme.SHOOT_TURRET_HALF);
     }
 
     @Override
@@ -61,8 +66,8 @@ public class PIDTuner extends OpMode {
 
 
         if (ControlScheme.SHOOT_TURRET_FULL.get()) {
-            this.turret.shootTurret(1);
-        } else if (ControlScheme.SHOOT_TURRET_HALF.get()) {
+            this.turret.shootTurret(RobotStates.Turret.TurretSpeeds.FULL);
+        } else if (shootToggle.activate()) {
             this.turret.shootTurret(RobotStates.Turret.TurretSpeeds.HALF);
         } else if (ControlScheme.SHOOT_TURRET_STOP.get()) {
             this.turret.shootTurret(RobotStates.Turret.TurretSpeeds.STOP);

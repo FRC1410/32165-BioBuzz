@@ -54,9 +54,14 @@ public class Robot extends OpMode {
         this.intake.runIntake(
                 ControlScheme.INTAKE.get() - ControlScheme.OUTTAKE.get()
         );
-        this.intake.runTransfer(
-                ControlScheme.TRANSFER.get() - ControlScheme.TRANSFER_REVERSE.get()
-        );
+
+        if (ControlScheme.TRANSFER.get() > 0.5) {
+            this.intake.runTransfer(0.6);
+        } else if (ControlScheme.TRANSFER_REVERSE.get() > 0.5) {
+            this.intake.runTransfer(-0.6);
+        } else {
+            this.intake.runTransfer(0);
+        }
 
 //        telemetry.addData("Loop begin", 0);
 
